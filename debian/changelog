@@ -1,3 +1,74 @@
+cairosvg (2.9.0-1deepin1) unstable; urgency=medium
+
+  * Fix CVE-2026-31899: Exponential DoS via recursive <use> element
+    amplification
+
+ -- deepin-ci-robot <packages@deepin.org>  Fri, 17 Apr 2026 02:03:00 +0800
+
+cairosvg (2.9.0-1) unstable; urgency=low
+
+  * New upstream version 2.9.0
+  * Use uscan version 5 GitHub template.
+  * Drop field Priority: optional.
+  * Use dh-sequence-python3.
+  * Bump Standards-Version to 4.7.3.
+  * Drop Rules-Requires-Root.
+  * Update year in d/copyright.
+  * Switch Testsuite to autopkgtest-pkg-pybuild.
+
+ -- Michael Fladischer <fladi@debian.org>  Sat, 21 Mar 2026 21:36:36 +0000
+
+cairosvg (2.8.2-1) unstable; urgency=low
+
+  * New upstream version 2.8.2
+  * Refresh patches.
+  * Bump Standards-Version to 4.7.2.
+  * Update year in d/copyright.
+  * Run wrap-and-sort -bast to reduce diff size of future changes.
+
+ -- Michael Fladischer <fladi@debian.org>  Sun, 10 Aug 2025 18:31:09 +0000
+
+cairosvg (2.7.1-2) unstable; urgency=medium
+
+  * Team upload.
+  * Use underscore in setup.cfg instead of deprecated dash.
+  * d/python3-cairosvg.install: Adjust for dist-info file name changes in
+    latest setuptools (closes: #1103184).
+
+ -- Colin Watson <cjwatson@debian.org>  Thu, 17 Apr 2025 01:21:50 +0100
+
+cairosvg (2.7.1-1) unstable; urgency=medium
+
+  * New upstream version 2.7.1
+  * Run tests in build_dir.
+  * Use tests from installed package during autopkgtest instead of copying it
+    from source.
+
+ -- Michael Fladischer <fladi@debian.org>  Fri, 11 Aug 2023 08:00:11 +0000
+
+cairosvg (2.7.0-1) unstable; urgency=medium
+
+  * Use github tags instead of releases for d/watch.
+  * New upstream version 2.7.0
+  * Bump Standards-Version to 4.6.2.
+  * Update d/copyright with new years.
+  * Simplify d/rules by using execute_before_ targets instead of overrides.
+  * Refresh patches.
+  * Refresh patches and drop upstreamed ones.
+  * Build using pybuild-plugin-pyproject.
+  * Changed install path from CairoSVG-*.egg-info to CairoSVG-*.dist-info.
+  * Depend on python3-all for autopkgtests.
+
+ -- Michael Fladischer <fladi@debian.org>  Thu, 22 Jun 2023 11:12:17 +0000
+
+cairosvg (2.5.2-1.1) unstable; urgency=medium
+
+  * Non-maintainer upload.
+  * Don't allow fetching external files unless explicitly asked for
+    (CVE-2023-27586) (Closes: #1033295)
+
+ -- Salvatore Bonaccorso <carnil@debian.org>  Tue, 21 Mar 2023 22:21:22 +0100
+
 cairosvg (2.5.2-1) unstable; urgency=low
 
   * New upstream release.

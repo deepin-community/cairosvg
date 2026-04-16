@@ -1,13 +1,13 @@
 Source: cairosvg
 Section: python
-Priority: optional
 Maintainer: Debian Python Team <team+python@tracker.debian.org>
 Uploaders:
  Michael Fladischer <fladi@debian.org>,
 Build-Depends:
  debhelper-compat (= 13),
- dh-python,
+ dh-sequence-python3,
  docbook-to-man,
+ pybuild-plugin-pyproject,
  python3-all,
  python3-cairocffi,
  python3-cssselect2,
@@ -17,11 +17,11 @@ Build-Depends:
  python3-pytest-cov,
  python3-pytest-runner,
  python3-setuptools,
-Standards-Version: 4.6.0
+Standards-Version: 4.7.3
 Homepage: https://cairosvg.org/
 Vcs-Git: https://salsa.debian.org/python-team/packages/cairosvg.git
 Vcs-Browser: https://salsa.debian.org/python-team/packages/cairosvg
-Rules-Requires-Root: no
+Testsuite: autopkgtest-pkg-pybuild
 
 Package: cairosvg
 Architecture: all

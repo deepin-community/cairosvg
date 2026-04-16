@@ -3,7 +3,7 @@ Paths manager.
 
 """
 
-from math import pi, radians
+from math import copysign, hypot, pi, radians
 
 from .bounding_box import calculate_bounding_box
 from .helpers import (
@@ -20,7 +20,7 @@ def draw_markers(surface, node):
     markers = {}
     common_marker = parse_url(node.get('marker', '')).fragment
     for position in ('start', 'mid', 'end'):
-        attribute = 'marker-{}'.format(position)
+        attribute = f'marker-{position}'
         if attribute in node:
             markers[position] = parse_url(node[attribute]).fragment
         else:
@@ -125,7 +125,7 @@ def path(surface, node):
     node.vertices = []
 
     for letter in PATH_LETTERS:
-        string = string.replace(letter, ' {} '.format(letter))
+        string = string.replace(letter, f' {letter} ')
 
     last_letter = None
     string = normalize(string)
@@ -190,10 +190,10 @@ def path(surface, node):
                     # As we replace the current operation by l, we must be sure
                     # that the next letter is set to the real current letter (a
                     # or A) in case it’s omitted
-                    next_letter = '{} '.format(letter)
+                    next_letter = f'{letter} '
                 else:
                     next_letter = ''
-                string = 'l {} {} {}{}'.format(x3, y3, next_letter, string)
+                string = f'l {x3} {y3} {next_letter}{string}'
                 continue
 
             radii_ratio = ry / rx
@@ -206,7 +206,7 @@ def path(surface, node):
             angle = point_angle(0, 0, xe, ye)
 
             # Put the second point onto the x axis
-            xe = (xe ** 2 + ye ** 2) ** .5
+            xe = hypot(xe, ye)
             ye = 0
 
             # Update the x radius if it is too small
@@ -423,7 +423,7 @@ def path(surface, node):
             # Relative vertical line
             y, string = (string + ' ').split(' ', 1)
             old_x, old_y = current_point
-            angle = pi / 2 if size(surface, y, 'y') > 0 else -pi / 2
+            angle = copysign(pi / 2, size(surface, y, 'y'))
             node.vertices.append((-angle, angle))
             y = size(surface, y, 'y')
             surface.context.rel_line_to(0, y)
@@ -433,17 +433,17 @@ def path(surface, node):
             # Vertical line
             y, string = (string + ' ').split(' ', 1)
             old_x, old_y = current_point
-            angle = pi / 2 if size(surface, y, 'y') > old_y else -pi / 2
+            angle = copysign(pi / 2, size(surface, y, 'y') - old_y)
             node.vertices.append((-angle, angle))
             y = size(surface, y, 'y')
             surface.context.line_to(old_x, y)
             current_point = current_point[0], y
 
-        elif letter in 'zZ':
+        elif letter in 'zZ' and first_path_point:
             # End of path
             node.vertices.append(None)
             surface.context.close_path()
-            current_point = first_path_point or (0, 0)
+            current_point = first_path_point
 
         if letter not in 'zZ':
             node.vertices.append(current_point)

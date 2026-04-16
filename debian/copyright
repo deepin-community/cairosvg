@@ -4,11 +4,11 @@ Upstream-Contact: Kozea <guillaume.ayoub@kozea.fr>
 Source: http://cairosvg.org/download/
 
 Files: *
-Copyright: 2010-2015 Kozea <guillaume.ayoub@kozea.fr>
+Copyright: 2010-2023 Kozea <guillaume.ayoub@kozea.fr>
 License: LGPL-3+
 
 Files: debian/*
-Copyright: 2012-2015, Michael Fladischer <fladi@debian.org>
+Copyright: 2012-2026, Michael Fladischer <fladi@debian.org>
 License: LGPL-3+
 
 License: LGPL-3+

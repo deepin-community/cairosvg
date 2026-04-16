@@ -4,8 +4,8 @@ Command-line interface to CairoSVG.
 """
 
 import argparse
-import os
 import sys
+from pathlib import Path
 
 from . import SURFACES, VERSION
 
@@ -42,8 +42,8 @@ def main(argv=None, stdout=None, stdin=None):
         help='replace every raster pixel with its complementary color')
     parser.add_argument(
         '-u', '--unsafe', action='store_true',
-        help='resolve XML entities and allow very large files '
-             '(WARNING: vulnerable to XXE attacks and various DoS)')
+        help='fetch external files, resolve XML entities and allow very large '
+             'files (WARNING: vulnerable to XXE attacks and various DoS)')
     parser.add_argument(
         '--output-width', default=None, type=float,
         help='desired output width in pixels')
@@ -72,7 +72,7 @@ def main(argv=None, stdout=None, stdin=None):
         kwargs['url'] = options.input
     output_format = (
         options.format or
-        os.path.splitext(options.output)[1].lstrip('.') or
+        Path(options.output).suffix.lstrip('.') or
         'pdf').upper()
 
     SURFACES[output_format.upper()].convert(**kwargs)

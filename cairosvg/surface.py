@@ -31,6 +31,7 @@ SHAPE_ANTIALIAS = {
 }
 
 TEXT_ANTIALIAS = {
+    'crispEdges': cairo.ANTIALIAS_NONE,
     'optimizeSpeed': cairo.ANTIALIAS_FAST,
     'optimizeLegibility': cairo.ANTIALIAS_GOOD,
     'geometricPrecision': cairo.ANTIALIAS_BEST,
@@ -112,8 +113,13 @@ class Surface(object):
         :param parent_width: The width of the parent container in pixels.
         :param parent_height: The height of the parent container in pixels.
         :param scale: The ouptut scaling factor.
-        :param unsafe: A boolean allowing XML entities and very large files
+        :param unsafe: A boolean allowing external file access, XML entities
+                       and very large files
                        (WARNING: vulnerable to XXE attacks and various DoS).
+                       This does NOT restrict fetching of the main SVG input
+                       specified via the ``url`` parameter.
+                       Applications should validate input URLs to prevent SSRF.
+
 
         Specifiy the output with:
 
@@ -157,6 +163,7 @@ class Surface(object):
         self.cursor_d_position = [0, 0]
         self.text_path_width = 0
         self.tree_cache = {(tree.url, tree.get('id')): tree}
+        self.reference_count = 0
         if parent_surface:
             self.markers = parent_surface.markers
             self.gradients = parent_surface.gradients
@@ -231,8 +238,8 @@ class Surface(object):
     def device_units_per_user_units(self):
         """Ratio between Cairo device units and user units.
 
-        Device units are points for everything but PNG, and pixels for
-        PNG. User units are pixels.
+        Device units are pixels for PNG and SVG, and points for everything
+        else. User units are pixels.
 
         """
         return self.points_per_pixel
@@ -384,6 +391,7 @@ class Surface(object):
                 self.stroke_and_fill = False
                 self.draw(path)
                 self.stroke_and_fill = True
+                path.tag = 'clipPath'
                 self.context.restore()
                 # TODO: fill rules are not handled by cairo for clips
                 # if node.get('clip-rule') == 'evenodd':
@@ -432,9 +440,9 @@ class Surface(object):
             # Fill
             self.context.save()
             paint_source, paint_color = paint(node.get('fill', 'black'))
+            if node.get('fill-rule') == 'evenodd':
+                self.context.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
             if not gradient_or_pattern(self, node, paint_source, fill_opacity):
-                if node.get('fill-rule') == 'evenodd':
-                    self.context.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
                 self.context.set_source_rgba(
                     *self.map_color(paint_color, fill_opacity))
             if TAGS[node.tag] == text:
@@ -518,8 +526,8 @@ class PNGSurface(Surface):
 
     def _create_surface(self, width, height):
         """Create and return ``(cairo_surface, width, height)``."""
-        width = int(width)
-        height = int(height)
+        width = int(round(width))
+        height = int(round(height))
         cairo_surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, width, height)
         return cairo_surface, width, height
 
@@ -537,6 +545,7 @@ class SVGSurface(Surface):
     with ``output=None`` to get a vector-based single page cairo surface.
 
     """
+    device_units_per_user_units = 1
     surface_class = cairo.SVGSurface
 
 
