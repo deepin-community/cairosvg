@@ -19,15 +19,15 @@ http://www.w3.org/Graphics/SVG/WG/wiki/Test_Suite_Overview
 
 These tests are really useful if you changed the code. You can launch both
 these tests and the API tests by getting the submodule and launching
-``./setup.py test`` in the root folder of the repository::
+``pytest`` in the root folder of the repository::
 
   git submodule update --init
-  ./setup.py test
+  pytest
 
 You can launch the tests only on one image (or more than one, separated by a
 comma) using::
 
-  env CAIROSVG_TEST_FILES=image.svg pytest test_non_regression/test_non_regression.py
+  env CAIROSVG_TEST_FILES=svg/image.svg pytest test_non_regression/test_non_regression.py
 
 As CairoSVG does not handle SVG fonts, you can install the corresponding OTF
 fonts in order to test CairoSVG with the right fonts. They have already been

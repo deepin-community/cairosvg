@@ -34,10 +34,12 @@ def image(surface, node):
     width = size(surface, node.get('width'), 'x')
     height = size(surface, node.get('height'), 'y')
 
-    if image_bytes[:4] == b'\x89PNG' and not surface.map_image:
+    if image_bytes.startswith(b'\x89PNG') and not surface.map_image:
         png_file = BytesIO(image_bytes)
-    elif (image_bytes[:5] in (b'<svg ', b'<?xml', b'<!DOC') or
-            image_bytes[:2] == b'\x1f\x8b') or b'<svg' in image_bytes:
+    elif (
+        image_bytes.startswith((b'<svg ', b'<?xml', b'<!DOC', b'\x1f\x8b'))
+        or b'<svg' in image_bytes
+    ):
         if 'x' in node:
             del node['x']
         if 'y' in node:
@@ -79,7 +81,8 @@ def image(surface, node):
 
         if surface.map_image:
             image = surface.map_image(image)
-
+        if image.mode == "CMYK":
+            image = image.convert("RGB")
         image.save(png_file, 'PNG')
         png_file.seek(0)
 
@@ -90,8 +93,10 @@ def image(surface, node):
 
     node.image_width = image_surface.get_width()
     node.image_height = image_surface.get_height()
+    width = width or node.image_width
+    height = height or node.image_height
     scale_x, scale_y, translate_x, translate_y = preserve_ratio(
-        surface, node)
+        surface, node, width, height)
 
     # Clip image region (if necessary)
     if not (translate_x == 0 and

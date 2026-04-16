@@ -3,7 +3,7 @@ Utils dealing with URLs.
 
 """
 
-import os.path
+import os
 import re
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 
 from . import VERSION
 
-HTTP_HEADERS = {'User-Agent': 'CairoSVG {}'.format(VERSION)}
+HTTP_HEADERS = {'User-Agent': f'CairoSVG {VERSION}'}
 
 URL = re.compile(r'url\((.+)\)')
 
@@ -84,6 +84,17 @@ def fetch(url, resource_type):
     return urlopen(Request(url, headers=HTTP_HEADERS)).read()
 
 
+def safe_fetch(url, resource_type):
+    """Fetch the content of ``url`` only if it’s a data-URL.
+
+    Otherwise, return an empty SVG.
+
+    """
+    if url and url.startswith('data:'):
+        return fetch(url, resource_type)
+    return b'<svg width="1" height="1"></svg>'
+
+
 def parse_url(url, base=None):
     """Parse an URL.
 
@@ -121,7 +132,7 @@ def parse_url(url, base=None):
                     else:
                         url = ''
                     if parsed_url.fragment:
-                        url = '{}#{}'.format(url, parsed_url.fragment)
+                        url = f'{url}#{parsed_url.fragment}'
             elif parsed_url.scheme in ('', parsed_base.scheme):
                 # `urljoin` automatically uses the "folder" part of `base`
                 url = urljoin(base, url)
@@ -137,7 +148,7 @@ def read_url(url, url_fetcher, resource_type):
     if url.scheme:
         url = url.geturl()
     else:
-        url = 'file://{}'.format(os.path.abspath(url.geturl()))
+        url = f'file://{os.path.abspath(url.geturl())}'
         url = normalize_url(url)
 
     return url_fetcher(url, resource_type)

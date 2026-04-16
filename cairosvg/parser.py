@@ -14,7 +14,7 @@ from defusedxml import ElementTree
 from . import css
 from .features import match_features
 from .helpers import flatten, pop_rotation, rotations
-from .url import fetch, parse_url, read_url
+from .url import fetch, parse_url, read_url, safe_fetch
 
 # 'display' is actually inherited but handled differently because some markers
 # are part of a none-displaying group (see test painting-marker-07-f.svg)
@@ -168,7 +168,7 @@ class Node(dict):
         self.tag = (
             element.local_name
             if element.namespace_url in ('', 'http://www.w3.org/2000/svg') else
-            '{%s}%s' % (element.namespace_url, element.local_name))
+            f'{{{element.namespace_url}}}{element.local_name}')
         self.text = node.text
         self.url_fetcher = url_fetcher
         self.unsafe = unsafe
@@ -373,6 +373,8 @@ class Tree(Node):
         else:
             raise TypeError(
                 'No input. Use one of bytestring, file_obj or url.')
+        if isinstance(bytestring, str):
+            bytestring = bytestring.encode()
         self_is_parent = (
             (parent and self.url == parent.url) or
             (url and url.startswith('#') and not self.url))
@@ -385,11 +387,16 @@ class Tree(Node):
             if not bytestring:
                 bytestring = self.fetch_url(
                     parse_url(self.url), 'image/svg+xml')
-            if len(bytestring) >= 2 and bytestring[:2] == b'\x1f\x8b':
+            if bytestring.startswith(b'\x1f\x8b'):
                 bytestring = gzip.decompress(bytestring)
             tree = ElementTree.fromstring(
                 bytestring, forbid_entities=not unsafe,
                 forbid_external=not unsafe)
+
+        # Don’t allow fetching external files unless explicitly asked for
+        if 'url_fetcher' not in kwargs and not unsafe:
+            self.url_fetcher = safe_fetch
+
         self.xml_tree = tree
         root = cssselect2.ElementWrapper.from_xml_root(tree)
         style = parent.style if parent else css.parse_stylesheets(self, url)
@@ -401,7 +408,7 @@ class Tree(Node):
                     break
             else:
                 raise TypeError(
-                    'No tag with id="{}" found.'.format(element_id))
+                    f'No tag with id="{element_id}" found.')
         super().__init__(
             root, style, self.url_fetcher, parent, parent_children, self.url,
             unsafe)

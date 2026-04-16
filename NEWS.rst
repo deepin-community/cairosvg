@@ -3,10 +3,84 @@
 ======
 
 
+Version 2.9.0 released on 2026-03-13
+====================================
+
+**WARNING:** this is a security update.
+
+Using a lot of recursively nested use tags could lead to long rendering times with
+relatively small inputs. CairoSVG now stops rendering when more than 100k use tags are
+rendered.
+
+Using the --unsafe option allows to render larger documents.
+
+* Drop support of Python 3.9, add support of Python 3.14
+
+
+Version 2.8.2 released on 2025-05-15
+====================================
+
+* Allow both Unicode strings and bytes as input
+
+
+Version 2.8.1 released on 2025-05-14
+====================================
+
+* Allow both text- and bytes-based file objects as input
+
+
+Version 2.8.0 released on 2025-05-12
+====================================
+
+* Drop support of Python 3.7 and 3.8, add support of Python 3.12 and 3.13
+* Optimize math operations
+* Use pathlib
+* Close paths for ellipses and circles
+* Fix output ratio for SVG surfaces
+* Avoid endless loops when updating def attributes
+* Round PNG size
+* Don’t crash when more than 2 values are given to translate and scale functions
+
+
+Version 2.7.1 released on 2023-08-05
+====================================
+
+* Don’t draw clipPath when defined after reference
+* Handle evenodd fill rule with gradients and patterns
+* Fix ratio and clip for "image" tags with no size
+* Handle data-URLs in safe mode
+* Use f-strings
+
+
+Version 2.7.0 released on 2023-03-20
+====================================
+
+**WARNING:** this is a security update.
+
+When processing SVG files, CairoSVG could access other files online, possibly
+leading to very long renderings or other security problems.
+
+This feature is now disabled by default. External resources can still be
+accessed using the "unsafe" or the "url_fetcher" parameter.
+
+
+Version 2.6.0 released on 2023-01-12
+====================================
+
+* Drop support of Python 3.5 and 3.6, add support of Python 3.9, 3.10 and 3.11
+* Support crispEdges value for text antialiasing
+* Don’t crash when including CMYK images
+* Only update docstrings when not optimized
+* Don’t restore current point after empty paths
+* Assume that 1ch equals 0.5em
+* Fix various deprecation warnings
+
+
 Version 2.5.2 released on 2021-03-06
 ====================================
 
 * Fix marker path scale
+
 
 Version 2.5.1 released on 2021-01-06
 ====================================
